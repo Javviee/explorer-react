@@ -1,9 +1,6 @@
 import type { JSX } from 'react'
-import { Route, Routes } from 'react-router-dom'
 import { SiteHeader } from './components/organisms/SiteHeader'
-import CountryDetailPage from './pages/CountryDetailPage'
-import HomePage from './pages/HomePage'
-import NotFoundPage from './pages/NotFoundPage'
+import { AppRoutes } from './routes/AppRoutes'
 
 // App define la estructura común (cabecera y pie) y qué página se muestra en cada ruta.
 export default function App(): JSX.Element {
@@ -11,11 +8,7 @@ export default function App(): JSX.Element {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
 
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/country/:code" element={<CountryDetailPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <AppRoutes />
 
       <footer
         id="acerca-de"
