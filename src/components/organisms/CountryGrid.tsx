@@ -4,13 +4,12 @@ import { CountryCard } from '../molecules/CountryCard'
 
 interface CountryGridProps {
   countries: Country[]
-  onSelect: (code: string) => void
 }
 
 // Con 4 columnas (xl) la primera fila son 4 tarjetas: esas banderas cargan de inmediato.
 const INITIALLY_VISIBLE_CARDS = 4
 
-export function CountryGrid({ countries, onSelect }: CountryGridProps): JSX.Element {
+export function CountryGrid({ countries }: CountryGridProps): JSX.Element {
   return (
     <section
       aria-label="Listado de países"
@@ -21,7 +20,6 @@ export function CountryGrid({ countries, onSelect }: CountryGridProps): JSX.Elem
           <CountryCard
             key={country.codes.alpha_2 || country.names.common}
             country={country}
-            onSelect={onSelect}
             isInitiallyVisible={index < INITIALLY_VISIBLE_CARDS}
           />
         ),

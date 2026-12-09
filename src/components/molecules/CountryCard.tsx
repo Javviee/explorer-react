@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import type { JSX } from 'react'
+import { Link } from 'react-router-dom'
 import type { Country } from '../../types/country'
 import { formatPopulation, getCapital, getFlagDescription } from '../../utils/format'
 import { Badge } from '../atoms/Badge'
@@ -7,15 +8,16 @@ import { Flag } from '../atoms/Flag'
 
 interface CountryCardProps {
   country: Country
-  onSelect: (code: string) => void
   // true si la tarjeta aparece en la vista inicial: su bandera no se difiere.
   isInitiallyVisible?: boolean
 }
 
-// memo: la tarjeta omite el re-render del padre mientras country, onSelect e isInitiallyVisible no cambien.
+const ACTION_CLASS_NAME =
+  'mt-sm flex min-h-11 w-full items-center justify-center rounded-full bg-primary font-semibold text-white transition-all duration-200 hover:bg-primary/90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary disabled:active:scale-100'
+
+// memo: la tarjeta omite el re-render del padre mientras country e isInitiallyVisible no cambien.
 export const CountryCard = memo(function CountryCard({
   country,
-  onSelect,
   isInitiallyVisible = false,
 }: CountryCardProps): JSX.Element {
   return (
@@ -38,16 +40,25 @@ export const CountryCard = memo(function CountryCard({
               {formatPopulation(country.population)}
             </dd>
           </dl>
-          <button
-            type="button"
-            aria-label={`Ver más información de ${country.names.common}`}
-            // Sin código no existe una URL /country/:code válida: el botón se deshabilita.
-            disabled={country.codes.alpha_2 === ''}
-            onClick={() => onSelect(country.codes.alpha_2)}
-            className="mt-sm flex min-h-11 w-full items-center justify-center rounded-full bg-primary font-semibold text-white transition-all duration-200 hover:bg-primary/90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary disabled:active:scale-100"
-          >
-            Ver más
-          </button>
+          {country.codes.alpha_2 === '' ? (
+            // Sin código no existe una URL /country/:code válida: la acción queda deshabilitada.
+            <button
+              type="button"
+              disabled
+              aria-label={`Ver más información de ${country.names.common} (no disponible)`}
+              className={ACTION_CLASS_NAME}
+            >
+              Ver más
+            </button>
+          ) : (
+            <Link
+              to={`/country/${encodeURIComponent(country.codes.alpha_2)}`}
+              aria-label={`Ver más información de ${country.names.common}`}
+              className={ACTION_CLASS_NAME}
+            >
+              Ver más
+            </Link>
+          )}
         </div>
       </div>
     </article>

@@ -78,7 +78,7 @@ Navegación a un país fronterizo: el enlace **IRN** lleva a `/country/IR` sin r
 |---|---|---|
 | Átomo | `Badge` | Muestra la región (con su etiqueta en español). |
 | Átomo | `Flag` | Muestra una bandera y usa `placeholder.webp` si falla o no hay URL. |
-| Molécula | `CountryCard` | Tarjeta de un país: `Flag`, `Badge`, datos y botón «Ver más». |
+| Molécula | `CountryCard` | Tarjeta de un país: `Flag`, `Badge`, datos y enlace «Ver más» al detalle. |
 | Molécula | `SearchBar` | Campo de búsqueda controlado (`value` y `onChange`). |
 | Molécula | `RegionFilter` | Selector de región controlado; las opciones llegan por props. |
 | Organismo | `CountryGrid` | Recorre un `Country[]` y crea una tarjeta por país. |
@@ -261,11 +261,11 @@ Se midió cuántas instancias de `CountryCard` se renderizan al escribir una let
 | Al teclear (aún con los 8 resultados iniciales) | 8 tarjetas | **0 tarjetas** |
 | Tras el debounce de 300 ms (216 resultados) | 216 tarjetas | 208 tarjetas |
 
-**Cambios.** `CountryCard` está envuelta en `React.memo`; `handleSelect` en `HomePage` usa `useCallback` (depende de `navigate`); `useSearch` calcula `visibleCountries` con `useMemo` (depende de `countries`, `debouncedQuery` y `region`).
+**Cambios.** `CountryCard` está envuelta en `React.memo`; `handleSelect` en `HomePage` usó `useCallback` (depende de `navigate`) mientras la tarjeta navegaba con un botón; `useSearch` calcula `visibleCountries` con `useMemo` (depende de `countries`, `debouncedQuery` y `region`).
 
 **Resultado.** Mientras se escribe, el estado `query` cambia en cada pulsación y `HomePage` se vuelve a renderizar, pero las 8 tarjetas ya visibles reciben las mismas props y se omiten. Tras el debounce, las 208 tarjetas nuevas se montan porque son nuevas; las 8 que ya estaban y siguen en el resultado se reutilizan.
 
-**Por qué `onSelect` importa.** Sin `useCallback`, `handleSelect` es una función nueva en cada render y `memo` vería una prop distinta, así que re-renderizaría todas las tarjetas. El filtro se ejecuta solo cuando cambia `debouncedQuery` (o la región o los países), no en cada tecla. Una tarjeta aún puede renderizarse si cambia su `country`, su `isInitiallyVisible` (por ejemplo, al moverse de posición en la lista) o su `onSelect`; `memo` solo evita renders cuyas props no cambiaron.
+**Por qué la referencia de `onSelect` importaba.** Con el botón, `handleSelect` era una función que `memo` comparaba como prop: sin `useCallback` sería nueva en cada render y re-renderizaría todas las tarjetas. Después, «Ver más» pasó a ser un `Link` (ver accesibilidad) y la prop desapareció; `memo` sigue evitando renders porque `country` e `isInitiallyVisible` conservan su valor. El filtro se ejecuta solo cuando cambia `debouncedQuery` (o la región o los países), no en cada tecla. Una tarjeta aún puede renderizarse si cambia su `country` o su `isInitiallyVisible` (por ejemplo, al moverse de posición en la lista); `memo` solo evita renders cuyas props no cambiaron.
 
 ## Pendientes
 

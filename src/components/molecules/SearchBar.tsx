@@ -34,7 +34,7 @@ export function SearchBar({ value, onChange }: SearchBarProps): JSX.Element {
           placeholder="Escribe el nombre de un país"
           value={value}
           onChange={onChange}
-          className="w-full rounded-full border border-border bg-surface py-md pl-12 pr-md font-semibold text-text-primary shadow-sm outline-none transition-colors duration-200 placeholder:font-normal placeholder:text-text-secondary hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 dark:border-border-dark dark:bg-surface-dark dark:text-text-primary-dark dark:placeholder:text-text-secondary-dark"
+          className="w-full rounded-full border border-border bg-surface py-md pl-12 pr-md font-semibold text-text-primary shadow-sm outline-none transition-colors duration-200 placeholder:font-normal placeholder:text-text-secondary hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary dark:focus-visible:border-white dark:focus-visible:ring-white dark:border-border-dark dark:bg-surface-dark dark:text-text-primary-dark dark:placeholder:text-text-secondary-dark"
         />
       </div>
     </div>
