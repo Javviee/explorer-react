@@ -54,6 +54,7 @@ function CountryDetailContent({ country }: CountryDetailContentProps): JSX.Eleme
       <Flag
         src={country.flag.url_svg}
         alt={getFlagDescription(country)}
+        isInitiallyVisible
         className="aspect-3/2 w-full rounded-lg bg-surface object-contain shadow-sm dark:bg-surface-dark"
       />
 
