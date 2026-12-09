@@ -84,6 +84,7 @@ Navegación a un país fronterizo: el enlace **IRN** lleva a `/country/IR` sin r
 | Organismo | `CountryGrid` | Recorre un `Country[]` y crea una tarjeta por país. |
 | Organismo | `Header` | Título y controles de búsqueda y filtro; transmite props sin estado propio. |
 | Organismo | `SiteHeader` | Barra superior con navegación y menú móvil (estado local `isMenuOpen`). |
+| Organismo | `RouteLoading` | Mensaje «Cargando página…» que se muestra mientras llega el código de una ruta (fallback de `Suspense`). |
 | Organismo | `CountryStates` | `LoadingState` (skeleton), `ErrorState` (Reintentar) y `EmptyState`. |
 
 ### Hooks
@@ -95,6 +96,8 @@ Navegación a un país fronterizo: el enlace **IRN** lleva a `/country/IR` sin r
 | `useCountryDetail(code)` | Consulta un país por código cuando cambia la ruta, con estados de carga y error, reintento y descarte de respuestas obsoletas. |
 
 ### Rutas
+
+Las tres páginas se cargan con `React.lazy` y `Suspense` (`src/routes/AppRoutes.tsx`): cada una es un archivo aparte que el navegador descarga la primera vez que se visita su ruta.
 
 | Ruta | Página |
 |---|---|
@@ -116,11 +119,12 @@ explorer-react/
 │   └── placeholder.png        Imagen de respaldo si una bandera no carga
 └── src/
     ├── main.tsx               Monta React con BrowserRouter
-    ├── App.tsx                Cabecera y pie comunes y definición de rutas
+    ├── App.tsx                Cabecera y pie comunes; delega las rutas en AppRoutes
     ├── index.css              Tailwind + design tokens (@theme) + tipografía fluida
     ├── api/countries.ts       fetchCountries y fetchCountryByCode (fetch tipado y validado)
     ├── components/            atoms/, molecules/ y organisms/
     ├── hooks/                 useCountries, useSearch y useCountryDetail
+    ├── routes/AppRoutes.tsx   Rutas con carga diferida (lazy + Suspense)
     ├── pages/                 HomePage, CountryDetailPage y NotFoundPage
     ├── types/                 Country y CountryDetail
     └── utils/                 filter, format, regions, country-codes y app-state
@@ -168,8 +172,64 @@ Métricas: First Contentful Paint 1.6 s, Largest Contentful Paint 2.9 s, Total B
 
 La métrica más débil es el LCP (2.9 s, en ámbar). Probablemente depende de las banderas de la primera fila, que se cargan desde un dominio externo y con carga diferida (`loading="lazy"`). Esa mejora queda como punto de partida para la siguiente unidad.
 
+## Auditoría de rendimiento
+
+Auditoría con Lighthouse de la aplicación publicada y comprobación de la carga diferida de las páginas.
+
+| Dato | Valor |
+|---|---|
+| URL | https://explorer-react-delta.vercel.app/ |
+| Configuración | Navegación, **Desktop**, categorías Performance, Accessibility, Best Practices y SEO; Chrome 158, Lighthouse 13.5.0 (throttling simulado, sin extensiones) |
+| Antes | commit `62def58`, 7 y 8 de diciembre de 2026, **mediana de 3 corridas** |
+| Después | commit `f9fb334`, 8 de diciembre de 2026, **1 corrida** |
+
+| Indicador | Antes (mediana de 3) | Después (1 corrida) | Interpretación |
+|---|---|---|---|
+| Performance /100 | 100 | 100 | Sin cambio: ya estaba en el máximo. |
+| Accessibility /100 | 100 | 100 | Sin cambio; el cambio no toca el marcado de las páginas. |
+| Best Practices /100 | 100 | 100 | Sin cambio. |
+| SEO /100 | 83 | 83 | Sin cambio: lo bajan problemas ajenos a esta modificación (ver hallazgos). |
+| FCP | 0.66 s | 0.59 s | Mejora dentro del margen de variación entre corridas. |
+| LCP | 0.69 s | 0.59 s | Igual: lo determina el listado de banderas, no el código del detalle. |
+| Speed Index | 0.66 s | 0.63 s | Sin diferencia relevante. |
+| TBT | 0 ms | 0 ms | Sin cambio. |
+| CLS | 0.002 | 0.002 | Sin cambio (ver «Regresión detectada y corregida»). |
+
+Reportes completos: antes [1](docs/lighthouse-antes-1.json), [2](docs/lighthouse-antes-2.json), [3](docs/lighthouse-antes-3.json); después [1](docs/lighthouse-despues-1.json).
+
+### Hallazgos priorizados
+
+1. **`robots.txt` inválido (SEO).** La regla de `vercel.json` redirige todas las rutas a `index.html`, así que `/robots.txt` devuelve HTML y Lighthouse lo lee como un archivo con errores de sintaxis. *Pendiente.*
+2. **Sin `meta description` (SEO).** `index.html` no la define. *Pendiente.* Junto con el hallazgo 1 explica el 83.
+3. **Recursos que bloquean el renderizado y caché de estáticos.** El CSS y el JS inicial retrasan el primer pintado (ahorro estimado de unos 190 ms) y la caché de recursos estáticos podría ahorrar unos 96 KiB. *Parcialmente atendido:* la carga diferida reduce el JavaScript que se pide al inicio; la caché queda pendiente.
+
+### Modificación aplicada
+
+Las páginas se cargan con `React.lazy` y `import()` dinámico y se envuelven en un `Suspense` cuyo `fallback` es `RouteLoading` ([`AppRoutes.tsx`](src/routes/AppRoutes.tsx)). La cabecera y el pie siguen fuera de `Suspense`. El `fallback` solo cubre la espera del código; la carga de los datos conserva los estados de carga, error y vacío de los hooks.
+
+### Evidencia en Network
+
+Con Disable cache y el filtro JS, en la aplicación publicada:
+
+- **Inicio:** solo se piden `index`, `HomePage` y `regions`; el código del detalle no aparece.
+
+  ![Network en el inicio](docs/network-inicio.png)
+
+- **Primera navegación al detalle:** al pulsar «Ver más» aparece `CountryDetailPage-*.js` (3.1 kB) sin recargar el documento.
+
+  ![Network al abrir el detalle](docs/network-detalle.png)
+
+### Regresión detectada y corregida
+
+La primera versión desplegada obtuvo Performance 93 y CLS 0.157. Al diferir también `HomePage`, el `fallback` era corto y el pie de página se veía arriba; al llegar el listado, el pie bajaba más de mil píxeles y contaba como un salto de diseño. Se corrigió dándole al `fallback` la altura de la pantalla (`min-h-screen`), de modo que el pie queda fuera de la vista durante la espera. Con ese cambio el CLS volvió a 0.002 y Performance a 100. Las cifras de la tabla corresponden a la versión corregida.
+
+### Conclusión
+
+La carga diferida logra lo que se esperaba en el empaquetado: el código de la página de detalle es un archivo aparte (unos 3 kB comprimidos) que solo se descarga al abrir un país. Los puntajes no mejoraron porque el rendimiento ya era 100 y el JavaScript inicial es pequeño; el efecto en los tiempos es menor que su variación entre corridas, por lo que no se afirma una mejora de velocidad. La medición también mostró que diferir la página de inicio puede perjudicar el CLS si el `fallback` no reserva espacio. Quedan pendientes, por orden, el `robots.txt`, la `meta description` y la caché de estáticos.
+
 ## Pendientes
 
+- **SEO y caché:** servir un `robots.txt` válido, agregar una `meta description` y configurar caché para los recursos estáticos.
 - **Rendimiento:** mejorar el LCP (por ejemplo, cargar de inmediato las banderas visibles al inicio y precargar la conexión con el dominio de las banderas).
 - **Búsqueda al volver al listado:** al regresar desde el detalle, la búsqueda y la región se reinician. Conservarlas exigiría subir el estado o guardarlo en la URL.
 - **Territorios sin código:** Abkhazia, Northern Cyprus, Somaliland y South Ossetia no tienen `alpha_2`; su botón «Ver más» está deshabilitado porque no tienen una URL de detalle válida.
