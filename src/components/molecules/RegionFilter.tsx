@@ -21,7 +21,7 @@ export function RegionFilter({ value, regions, onChange }: RegionFilterProps): J
         name="region-filter"
         value={value}
         onChange={onChange}
-        className="min-h-11 w-full rounded-2xl border border-border bg-primary px-lg py-sm font-semibold text-white outline-none transition-all duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-border-dark dark:focus-visible:outline-white"
+        className="min-h-11 w-full rounded-2xl border border-border bg-primary px-lg py-sm font-semibold text-white transition-all duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-border-dark dark:focus-visible:outline-white"
       >
         <option value="">Todas las regiones</option>
         {regions.map((region: string): JSX.Element => (
