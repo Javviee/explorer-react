@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Country } from '../types/country'
 import { filterCountries } from '../utils/filter'
 
@@ -46,9 +46,13 @@ export function useSearch(countries: Country[]): UseSearchResult {
     new Set(countries.map((country: Country): string => country.region)),
   ).sort()
   const hasFilters: boolean = query.trim() !== '' || region !== ''
-  const isFiltering: boolean = debouncedQuery.trim() !== '' || region !== ''
-  const filtered: Country[] = filterCountries(countries, debouncedQuery, region)
-  const visibleCountries: Country[] = isFiltering ? filtered : filtered.slice(0, INITIAL_VISIBLE_COUNTRIES)
+  // useMemo: el filtro solo se recalcula si cambian los países, la búsqueda con debounce o la región.
+  const visibleCountries: Country[] = useMemo((): Country[] => {
+    const filtered: Country[] = filterCountries(countries, debouncedQuery, region)
+    const isFiltering: boolean = debouncedQuery.trim() !== '' || region !== ''
+
+    return isFiltering ? filtered : filtered.slice(0, INITIAL_VISIBLE_COUNTRIES)
+  }, [countries, debouncedQuery, region])
 
   return {
     query,

@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { JSX } from 'react'
 import type { Country } from '../../types/country'
 import { formatPopulation, getCapital, getFlagDescription } from '../../utils/format'
@@ -11,7 +12,12 @@ interface CountryCardProps {
   isInitiallyVisible?: boolean
 }
 
-export function CountryCard({ country, onSelect, isInitiallyVisible = false }: CountryCardProps): JSX.Element {
+// memo: la tarjeta omite el re-render del padre mientras country, onSelect e isInitiallyVisible no cambien.
+export const CountryCard = memo(function CountryCard({
+  country,
+  onSelect,
+  isInitiallyVisible = false,
+}: CountryCardProps): JSX.Element {
   return (
     <article className="@container group flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 dark:border-border-dark dark:bg-surface-dark">
       <div className="flex flex-col @min-[20rem]:flex-row">
@@ -46,4 +52,4 @@ export function CountryCard({ country, onSelect, isInitiallyVisible = false }: C
       </div>
     </article>
   )
-}
+})

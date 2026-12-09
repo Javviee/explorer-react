@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 import type { ChangeEvent, JSX } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { CountryGrid } from '../components/organisms/CountryGrid'
@@ -41,9 +41,13 @@ export default function HomePage(): JSX.Element {
     setRegion(event.currentTarget.value)
   }
 
-  function handleSelect(code: string): void {
-    navigate(`/country/${encodeURIComponent(code)}`)
-  }
+  // Referencia estable: CountryCard (memo) recibe la misma función mientras navigate no cambie.
+  const handleSelect = useCallback(
+    (code: string): void => {
+      navigate(`/country/${encodeURIComponent(code)}`)
+    },
+    [navigate],
+  )
 
   let content: JSX.Element
   if (state.status === 'loading') {

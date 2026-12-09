@@ -252,6 +252,21 @@ Reportes: [antes](docs/lighthouse-s37-antes.json) y [después](docs/lighthouse-s
 
 **Observaciones.** El retraso de carga del recurso LCP bajó de 848 ms a 42 ms y Lighthouse dejó de marcar fallos de descubrimiento. Quedó en 2.1 s sobre todo por el tiempo de descarga y de renderizado del elemento (unos 400 ms entre ambos), no por el descubrimiento. La corrida de después tiene TBT de 10 ms, una variación mínima. Con una sola corrida por versión, la diferencia de Performance debe leerse con cautela.
 
+## Rendimiento de renderizado
+
+Se midió cuántas instancias de `CountryCard` se renderizan al escribir una letra en el buscador (la letra `a`, con todas las regiones, en `pnpm dev`). Se contó cada ejecución del cuerpo del componente con un contador temporal (ya retirado) y se dividió entre dos por el doble render de `StrictMode`.
+
+| Momento de la interacción | Antes | Después |
+|---|---|---|
+| Al teclear (aún con los 8 resultados iniciales) | 8 tarjetas | **0 tarjetas** |
+| Tras el debounce de 300 ms (216 resultados) | 216 tarjetas | 208 tarjetas |
+
+**Cambios.** `CountryCard` está envuelta en `React.memo`; `handleSelect` en `HomePage` usa `useCallback` (depende de `navigate`); `useSearch` calcula `visibleCountries` con `useMemo` (depende de `countries`, `debouncedQuery` y `region`).
+
+**Resultado.** Mientras se escribe, el estado `query` cambia en cada pulsación y `HomePage` se vuelve a renderizar, pero las 8 tarjetas ya visibles reciben las mismas props y se omiten. Tras el debounce, las 208 tarjetas nuevas se montan porque son nuevas; las 8 que ya estaban y siguen en el resultado se reutilizan.
+
+**Por qué `onSelect` importa.** Sin `useCallback`, `handleSelect` es una función nueva en cada render y `memo` vería una prop distinta, así que re-renderizaría todas las tarjetas. El filtro se ejecuta solo cuando cambia `debouncedQuery` (o la región o los países), no en cada tecla. Una tarjeta aún puede renderizarse si cambia su `country`, su `isInitiallyVisible` (por ejemplo, al moverse de posición en la lista) o su `onSelect`; `memo` solo evita renders cuyas props no cambiaron.
+
 ## Pendientes
 
 - **SEO y caché:** servir un `robots.txt` válido, agregar una `meta description` y configurar caché para los recursos estáticos.
