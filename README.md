@@ -227,10 +227,35 @@ La primera versión desplegada obtuvo Performance 93 y CLS 0.157. Al diferir tam
 
 La carga diferida logra lo que se esperaba en el empaquetado: el código de la página de detalle es un archivo aparte (unos 3 kB comprimidos) que solo se descarga al abrir un país. Los puntajes no mejoraron porque el rendimiento ya era 100 y el JavaScript inicial es pequeño; el efecto en los tiempos es menor que su variación entre corridas, por lo que no se afirma una mejora de velocidad. La medición también mostró que diferir la página de inicio puede perjudicar el CLS si el `fallback` no reserva espacio. Quedan pendientes, por orden, el `robots.txt`, la `meta description` y la caché de estáticos.
 
+## Optimización de imágenes
+
+Medición en móvil (Lighthouse, modo Navigation, solo Performance) sobre la página de inicio de https://explorer-react-delta.vercel.app/, antes y después del cambio. Misma URL, perfil y entorno; una corrida por versión (8 de diciembre de 2026).
+
+| Indicador | Antes | Después |
+|---|---|---|
+| Performance /100 | 93 | **98** |
+| FCP | 1.8 s | 1.7 s |
+| LCP | 3.1 s | **2.1 s** |
+| Speed Index | 2.0 s | 1.7 s |
+| TBT | 0 ms | 10 ms |
+| CLS | 0 | 0 |
+
+Reportes: [antes](docs/lighthouse-s37-antes.json) y [después](docs/lighthouse-s37-despues.json).
+
+**Elemento LCP.** Era la imagen de la primera tarjeta, `placeholder.png` (Abkhazia no tiene bandera en los datos). Con `loading="lazy"`, el navegador esperaba 848 ms antes de pedirla porque la descubría tarde (solo después de renderizar y leer el JSON).
+
+**Cambios aplicados**
+
+- **Banderas:** `Flag` recibe `isInitiallyVisible`. Las cuatro primeras tarjetas (la primera fila en escritorio) y la bandera del detalle cargan de inmediato; las demás conservan `loading="lazy"`. El espacio ya estaba reservado con `aspect-3/2`, por eso el CLS se mantuvo en 0.
+- **Imagen local:** `placeholder.png` (985 bytes) se reemplazó por `placeholder.webp` (682 bytes, 31 % menos, mismas dimensiones de 320×213).
+- **Preload:** `index.html` precarga `/placeholder.webp` con `fetchpriority="high"`. Se aplicó porque el LCP es un archivo local de URL conocida que el navegador descubría tarde. Las banderas que vienen de la API no se precargan porque su URL depende del país. Limitación: depende de que la primera tarjeta use el placeholder; si cambiara el orden de los datos, habría que revisarlo.
+
+**Observaciones.** El retraso de carga del recurso LCP bajó de 848 ms a 42 ms y Lighthouse dejó de marcar fallos de descubrimiento. Quedó en 2.1 s sobre todo por el tiempo de descarga y de renderizado del elemento (unos 400 ms entre ambos), no por el descubrimiento. La corrida de después tiene TBT de 10 ms, una variación mínima. Con una sola corrida por versión, la diferencia de Performance debe leerse con cautela.
+
 ## Pendientes
 
 - **SEO y caché:** servir un `robots.txt` válido, agregar una `meta description` y configurar caché para los recursos estáticos.
-- **Rendimiento:** mejorar el LCP (por ejemplo, cargar de inmediato las banderas visibles al inicio y precargar la conexión con el dominio de las banderas).
+- **Rendimiento:** el LCP en móvil es de 2.1 s; queda margen en el tiempo de descarga de las banderas externas (por ejemplo, `preconnect` al dominio de las banderas).
 - **Búsqueda al volver al listado:** al regresar desde el detalle, la búsqueda y la región se reinician. Conservarlas exigiría subir el estado o guardarlo en la URL.
 - **Territorios sin código:** Abkhazia, Northern Cyprus, Somaliland y South Ossetia no tienen `alpha_2`; su botón «Ver más» está deshabilitado porque no tienen una URL de detalle válida.
 - **Subregión en inglés:** la subregión del detalle se muestra como llega en los datos.
