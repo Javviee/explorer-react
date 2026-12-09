@@ -11,6 +11,8 @@
       rel="stylesheet"
     />
     <title>Explorer App</title>
+    <!-- El LCP de la lista es el placeholder de la primera tarjeta; se anticipa su descarga. -->
+    <link rel="preload" as="image" href="/placeholder.webp" type="image/webp" fetchpriority="high" />
   </head>
   <body>
     <div id="root"></div>

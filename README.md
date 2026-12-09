@@ -77,7 +77,7 @@ Navegación a un país fronterizo: el enlace **IRN** lleva a `/country/IR` sin r
 | Nivel | Componente | Responsabilidad |
 |---|---|---|
 | Átomo | `Badge` | Muestra la región (con su etiqueta en español). |
-| Átomo | `Flag` | Muestra una bandera y usa `placeholder.png` si falla o no hay URL. |
+| Átomo | `Flag` | Muestra una bandera y usa `placeholder.webp` si falla o no hay URL. |
 | Molécula | `CountryCard` | Tarjeta de un país: `Flag`, `Badge`, datos y botón «Ver más». |
 | Molécula | `SearchBar` | Campo de búsqueda controlado (`value` y `onChange`). |
 | Molécula | `RegionFilter` | Selector de región controlado; las opciones llegan por props. |
@@ -116,7 +116,7 @@ explorer-react/
 ├── public/
 │   ├── data/countries.json    Catálogo local de países
 │   ├── favicon.svg
-│   └── placeholder.png        Imagen de respaldo si una bandera no carga
+│   └── placeholder.webp       Imagen de respaldo si una bandera no carga
 └── src/
     ├── main.tsx               Monta React con BrowserRouter
     ├── App.tsx                Cabecera y pie comunes; delega las rutas en AppRoutes
@@ -135,7 +135,7 @@ explorer-react/
 **Reutilizado sin cambios**
 - Las funciones `formatPopulation`, `getCapital` y `getFlagDescription` (`src/utils/format.ts`), que no dependen del DOM. Su código es el mismo.
 - Los *design tokens* de color, espaciado y tipografía (`@theme`), la tipografía fluida con `clamp()` y las Container Queries de la tarjeta. En React se añadieron los tokens del modo oscuro.
-- `public/placeholder.png` como imagen de respaldo de las banderas.
+- `public/placeholder.webp` como imagen de respaldo de las banderas.
 
 **Adaptado**
 - La interface `Country`: ahora usa `flag.url_svg` (campo del JSON local) en lugar de `url_png` y se quitó `emoji`. Además existe `CountryDetail` con los campos opcionales del detalle.

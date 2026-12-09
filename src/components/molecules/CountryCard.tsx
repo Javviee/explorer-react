@@ -7,13 +7,15 @@ import { Flag } from '../atoms/Flag'
 interface CountryCardProps {
   country: Country
   onSelect: (code: string) => void
+  // true si la tarjeta aparece en la vista inicial: su bandera no se difiere.
+  isInitiallyVisible?: boolean
 }
 
-export function CountryCard({ country, onSelect }: CountryCardProps): JSX.Element {
+export function CountryCard({ country, onSelect, isInitiallyVisible = false }: CountryCardProps): JSX.Element {
   return (
     <article className="@container group flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 dark:border-border-dark dark:bg-surface-dark">
       <div className="flex flex-col @min-[20rem]:flex-row">
-        <Flag src={country.flag.url_svg} alt={getFlagDescription(country)} />
+        <Flag src={country.flag.url_svg} alt={getFlagDescription(country)} isInitiallyVisible={isInitiallyVisible} />
         <div className="flex min-w-0 flex-1 flex-col gap-xs px-md py-md">
           <h2 className="text-(length:--font-country-name) font-semibold text-text-primary dark:text-text-primary-dark">
             {country.names.common}
