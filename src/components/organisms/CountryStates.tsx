@@ -53,7 +53,7 @@ export function ErrorState({ onRetry }: ErrorStateProps): JSX.Element {
       <button
         type="button"
         onClick={onRetry}
-        className="mt-md rounded-full bg-primary px-lg py-sm font-semibold text-white transition-all duration-150 hover:bg-primary/90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="mt-md rounded-full bg-primary px-lg py-sm font-semibold text-white transition-all duration-150 hover:bg-primary/90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-white"
       >
         Reintentar
       </button>

@@ -1,6 +1,6 @@
-import { useCallback, useEffect } from 'react'
+import { useEffect } from 'react'
 import type { ChangeEvent, JSX } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { CountryGrid } from '../components/organisms/CountryGrid'
 import { EmptyState, ErrorState, LoadingState } from '../components/organisms/CountryStates'
 import { Header } from '../components/organisms/Header'
@@ -9,7 +9,6 @@ import { useSearch } from '../hooks/useSearch'
 import type { Country } from '../types/country'
 
 export default function HomePage(): JSX.Element {
-  const navigate = useNavigate()
   const location = useLocation()
   const { state, retry } = useCountries()
 
@@ -41,14 +40,6 @@ export default function HomePage(): JSX.Element {
     setRegion(event.currentTarget.value)
   }
 
-  // Referencia estable: CountryCard (memo) recibe la misma función mientras navigate no cambie.
-  const handleSelect = useCallback(
-    (code: string): void => {
-      navigate(`/country/${encodeURIComponent(code)}`)
-    },
-    [navigate],
-  )
-
   let content: JSX.Element
   if (state.status === 'loading') {
     content = <LoadingState />
@@ -57,7 +48,7 @@ export default function HomePage(): JSX.Element {
   } else if (visibleCountries.length === 0) {
     content = <EmptyState query={debouncedQuery} hasRegion={region !== ''} />
   } else {
-    content = <CountryGrid countries={visibleCountries} onSelect={handleSelect} />
+    content = <CountryGrid countries={visibleCountries} />
   }
 
   return (
