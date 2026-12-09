@@ -267,6 +267,32 @@ Se midió cuántas instancias de `CountryCard` se renderizan al escribir una let
 
 **Por qué la referencia de `onSelect` importaba.** Con el botón, `handleSelect` era una función que `memo` comparaba como prop: sin `useCallback` sería nueva en cada render y re-renderizaría todas las tarjetas. Después, «Ver más» pasó a ser un `Link` (ver accesibilidad) y la prop desapareció; `memo` sigue evitando renders porque `country` e `isInitiallyVisible` conservan su valor. El filtro se ejecuta solo cuando cambia `debouncedQuery` (o la región o los países), no en cada tecla. Una tarjeta aún puede renderizarse si cambia su `country` o su `isInitiallyVisible` (por ejemplo, al moverse de posición en la lista); `memo` solo evita renders cuyas props no cambiaron.
 
+## Accesibilidad
+
+Revisión de la aplicación publicada (https://explorer-react-delta.vercel.app/) en la página de inicio y en un detalle (`/country/AF`), con las herramientas WAVE y axe DevTools (axe-core 4.13.0, WCAG 2.1 AA) y con revisión del código y del orden del foco.
+
+| Vista | Herramienta | Antes | Después |
+|---|---|---|---|
+| Inicio | WAVE | 0 errores, 0 de contraste, 7 alertas, AIM 9.8/10 | 0 errores, 0 de contraste, 7 alertas, AIM 9.8/10 |
+| Inicio | axe DevTools | 0 incidencias | 0 incidencias |
+| Detalle | WAVE | 0 errores, 0 de contraste, 2 alertas, AIM 10/10 | 0 errores, 0 de contraste, 2 alertas, AIM 10/10 |
+| Detalle | axe DevTools | 0 incidencias | 0 incidencias |
+
+Capturas: [WAVE inicio antes](docs/wave-inicio-antes.png) y [después](docs/wave-inicio-despues.png); [axe inicio antes](docs/axe-inicio-antes.png) y [después](docs/axe-inicio-despues.png); [WAVE detalle antes](docs/wave-detalle-antes.png) y [después](docs/wave-detalle-despues.png); [axe detalle antes](docs/axe-detalle-antes.png) y [después](docs/axe-detalle-despues.png). La categoría Accessibility de Lighthouse también obtuvo 100 en todas las mediciones.
+
+**Alertas de WAVE (sin cambios).** Las alertas no son errores: son los textos alternativos largos de las banderas (la descripción viene de la API) y un enlace redundante (el logotipo y «Inicio» apuntan a `/`). Quedan como pendiente.
+
+**Lo que no detectan las herramientas y se corrigió.** Un reporte sin errores solo cubre las reglas que la herramienta ejecuta; la revisión del código encontró estas barreras:
+
+- **«Ver más» era un `<button>` que navegaba** (criterio 4.1.2, nombre, función y valor). Ahora es un `Link` a `/country/:code` con nombre accesible (`aria-label="Ver más información de …"`): se anuncia como enlace, se activa con Enter y puede abrirse en otra pestaña. Los territorios sin código siguen siendo un botón deshabilitado con su nombre accesible.
+- **Foco visible en modo oscuro** (criterio 2.4.7). El contorno de color `primary` casi no se distinguía sobre el fondo oscuro; en modo oscuro ahora es blanco en el enlace de la tarjeta, el selector de región, el campo de búsqueda y el botón «Reintentar».
+
+**Ya cumplía.** El campo de búsqueda y el selector de región tienen `<label>` asociada con `htmlFor` e `id`; el botón del menú móvil tiene `aria-label` y `aria-expanded`; el menú se cierra con Escape y devuelve el foco al botón; el contador de resultados usa `aria-live="polite"`; los estados de carga y error usan `role="status"` y `role="alert"`.
+
+**Orden del foco** (comprobado en el navegador): logotipo, enlaces del menú, búsqueda, región y los enlaces «Ver más» de cada tarjeta, en el mismo orden visual.
+
+**Pendientes.** Acortar los textos alternativos largos de las banderas; añadir un enlace «Saltar al contenido»; probar con un lector de pantalla, que no se hizo.
+
 ## Pendientes
 
 - **SEO y caché:** servir un `robots.txt` válido, agregar una `meta description` y configurar caché para los recursos estáticos.
